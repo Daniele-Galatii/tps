@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversione valuta</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onload="caricaCambi()">
+    <main>
+        <h1>Conversione valuta</h1>
+        <p>Converti un importo usando i tassi di riferimento della Banca Centrale Europea.</p>
+        <p id="stato" role="status">Caricamento dei cambi...</p>
+
+        <form onsubmit="converti(); return false;">
+            <label for="quantita">Importo</label>
+            <input type="number" id="quantita" min="0" step="any" required placeholder="Es. 100">
+
+            <label for="partenza">Valuta di partenza</label>
+            <select id="partenza" disabled></select>
+
+            <label for="arrivo">Valuta di arrivo</label>
+            <select id="arrivo" disabled></select>
+
+            <button type="submit" id="pulsante" disabled>Converti</button>
+        </form>
+
+        <p id="risultato" aria-live="polite"></p>
+        <p class="nota">I cambi si riferiscono alla data indicata, non a quotazioni in tempo reale.</p>
+        <a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml">Visualizza il file XML della BCE</a>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
