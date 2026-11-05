@@ -4,7 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Conversione valuta</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        input, select, button {
+            padding: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            display: block;
+            margin-top: 20px;
+        }
+
+        #risultato {
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body onload="caricaCambi()">
     <main>
