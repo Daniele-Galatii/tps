@@ -15,7 +15,6 @@ function caricaCambi() {
         }
     };
 
-    // Il PHP recupera il file BCE evitando il blocco tra domini diversi.
     richiesta.open("GET", "cambi.php", true);
     richiesta.send();
 }
@@ -81,8 +80,6 @@ function converti() {
         return;
     }
 
-    // Ogni tasso indica quante unita della valuta valgono un euro.
-    // Prima si converte in euro, poi nella valuta di arrivo.
     var euro = quantita / cambi[partenza];
     var risultato = euro * cambi[arrivo];
 

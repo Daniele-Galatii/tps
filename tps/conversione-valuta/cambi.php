@@ -1,5 +1,4 @@
 <?php
-// L'indirizzo e fisso: il file recupera solo i cambi ufficiali della BCE.
 $url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
 $opzioni = stream_context_create(array(
     "http" => array("timeout" => 15)
