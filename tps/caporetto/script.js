@@ -31,6 +31,9 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   var cap = dati[2].battaglia_caporetto;
   el("riepilogo").innerHTML = '<div class="grid">' + scheda("Inizio della battaglia", cap.periodo.inizio) + scheda("Durata della ritirata (giorni)", cap.periodo.durata_giorni) + scheda("Prigionieri italiani", cap.perdite_italiane.prigionieri) + '</div>';
   el("contesto").innerHTML = '<article><h3>' + guerra.evento.nome + '</h3><p>' + guerra.evento.inizio + ' — ' + guerra.evento.fine + '</p><p>Causa immediata: ' + guerra.evento.causa_immediata + '</p><p>Durata: ' + guerra.evento.durata + '</p></article><div class="grid"><article><h3>Intesa e alleati</h3>' + guerra.alleanze.triplice_intesa.join(", ") + '</article><article><h3>Potenze centrali</h3>' + guerra.alleanze.potenze_centrali.join(", ") + '</article></div><article><h3>Caratteristiche del conflitto</h3>' + guerra.caratteristiche.join(" · ") + '</article>';
+  var approfondimento = document.createElement("article");
+  approfondimento.innerHTML = "<h3>Personaggi e conseguenze della Grande Guerra</h3>" + guerra.personaggi_storici.map(function(p){return "<p><strong>"+p.nome+"</strong> — "+p.ruolo+"</p>";}).join("") + "<h3>Il nuovo assetto europeo</h3><p>Imperi crollati: "+guerra.conseguenze.imperi_crollati.join(", ")+".</p><p>Nuovi stati: "+guerra.conseguenze.nuovi_stati.join(", ")+".</p><p>"+guerra.conseguenze.conseguenza_storica+".</p>";
+  el("contesto").appendChild(approfondimento);
   var battaglie = el("battaglie");
   for (var i = 0; i < guerra.battaglie_principali.length; i++) {
     battaglie.add(new Option(guerra.battaglie_principali[i].nome, i));
