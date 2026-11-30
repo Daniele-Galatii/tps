@@ -26,3 +26,5 @@
 #cronologia{background:#303b46;--panel:#25303a}#cronologia .timeline-strip button{background:#25303a}#cronologia .timeline-strip button[aria-pressed=true]{background:#495765}#cronologia .timeline-strip button:hover{background:#414e59}
 
 #cronologia{background:#141512;--panel:#20221d}#cronologia .timeline-strip button{background:#20221d}#cronologia .timeline-strip button[aria-pressed=true]{background:#49402e}#cronologia .timeline-strip button:hover{background:#393b2e}#statistiche{background:#303b46;--panel:#25303a}
+
+#cartine{background:#1c1e19;--panel:#20221d}#quiz{background:#30372e;--panel:#252c24}
