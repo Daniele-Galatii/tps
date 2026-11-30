@@ -86,6 +86,25 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   el("paese").value = 3;
   el("paese").onchange = mostraPaese;
   mostraPaese();
+  var confronto = document.createElement("article");
+  confronto.innerHTML = '<h3>Confronta due nazioni</h3><label for="paeseB">Seconda nazione</label><select id="paeseB"></select><div id="tabellaConfronto"></div>';
+  el("numeri").after(confronto);
+  for (var i = 0; i < stats.paesi.length; i++) el("paeseB").add(new Option(stats.paesi[i].nome,i));
+  function confronta() {
+    var a = stats.paesi[el("paese").value];
+    var b = stats.paesi[el("paeseB").value];
+    var html = '<div style="overflow-x:auto"><table><thead><tr><th>Indicatore</th><th>'+a.nome+'</th><th>'+b.nome+'</th></tr></thead><tbody>';
+    var campi = ["soldati_mobilitati","morti","feriti","prigionieri_dispersi"];
+    for (var i=0;i<campi.length;i++) {
+      var k=campi[i];
+      html += '<tr><th>'+titolo(k)+'</th><td>'+numero(a[k])+'</td><td>'+numero(b[k])+'</td></tr>';
+    }
+    el("tabellaConfronto").innerHTML=html+'</tbody></table></div>';
+  }
+  el("paeseB").onchange=confronta;
+  el("paese").onchange=function(){mostraPaese();confronta();};
+  confronta();
+
   el("perdite").innerHTML = '<h3>Perdite italiane a Caporetto</h3>' + griglia(cap.perdite_italiane) + '<p>' + cap.perdite_italiane.nota + '</p><h3>Perdite materiali</h3>' + griglia(cap.perdite_materiali) + '<p>' + cap.perdite_materiali.nota + '</p>';
 }).catch(function(errore) {
   el("riepilogo").textContent = "Impossibile caricare i dati: " + errore.message;
