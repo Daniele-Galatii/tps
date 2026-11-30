@@ -14,7 +14,7 @@ function leggiJSON(nome) {
 }
 function el(id) { return document.getElementById(id); }
 function numero(n) { return n.toLocaleString("it-IT"); }
-function titolo(s) { return s.replace(/_/g, " "); }
+function titolo(s) { var nomi={soldati_mobilitati:"Soldati mobilitati",soldati_morti:"Soldati morti",soldati_feriti:"Soldati feriti",prigionieri_e_dispersi:"Prigionieri e dispersi",prigionieri_dispersi:"Prigionieri e dispersi",morti_civili_stimati:"Morti civili (stima)",totale_morti_stimato:"Morti complessivi (stima)",pezzi_artiglieria:"Pezzi di artiglieria"};return nomi[s]||s.charAt(0).toUpperCase()+s.slice(1).replace(/_/g," "); }
 function scheda(t, v) {
   return '<article><span class="metric">' + numero(v) + '</span>' + t + '</article>';
 }
@@ -66,12 +66,13 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   function syncPicker(){Array.from(picker.children).forEach(function(b,i){b.setAttribute("aria-pressed",String(battaglie.value!==""&&Number(battaglie.value)===i));});}
   battaglie.onchange=function(){mostraBattaglia();syncPicker();};
   mostraBattaglia();
+  var overview=document.createElement("div");overview.className="cap-overview";overview.innerHTML='<article><p class="eyebrow">IL CONTESTO</p><h3>Il fronte italiano nel 1917</h3><p>Le precedenti battaglie dell’Isonzo avevano logorato l’esercito italiano. La disfatta mise in evidenza problemi di coordinamento, comunicazione e organizzazione, con conseguenze profonde per soldati e popolazione civile.</p></article><article><p class="eyebrow">I COMANDANTI</p><h3>Gli schieramenti</h3><p>Italia: '+cap.eserciti.italia.comandante_supremo+' · '+cap.eserciti.italia.comandante_seconda_armata+'</p><p>Forze austro-tedesche: '+cap.eserciti.austro_tedeschi.comandante_14_armata+' · '+cap.eserciti.austro_tedeschi.comandante_austro_ungarico+'</p></article>';el("eventi").before(overview);
   var eventi = '<label for="evento">Seleziona un periodo</label><select id="evento"></select><div id="eventoDettaglio"></div>';
   el("eventi").innerHTML = eventi;
   for (var i = 0; i < cap.cronologia_movimenti.length; i++) el("evento").add(new Option(cap.cronologia_movimenti[i].data, i));
   function mostraEvento() {
     var e = cap.cronologia_movimenti[el("evento").value];
-    el("eventoDettaglio").innerHTML = '<article><h3>' + e.data + '</h3><p>' + e.luogo + '</p><p>' + e.risultato + '</p></article>';
+    el("eventoDettaglio").innerHTML = '<article><p class="eyebrow">CAPITOLO '+(Number(el("evento").value)+1)+' / '+cap.cronologia_movimenti.length+'</p><h3>'+e.data+'</h3><p class="event-place">'+e.luogo+'</p><div class="event-grid"><div><h4>Movimento</h4><p>'+e.movimento+'</p></div><div><h4>Evento</h4><p>'+e.azione+'</p></div><div><h4>Conseguenze</h4><p>'+e.risultato+'</p></div></div></article>';
   }
   el("evento").onchange = mostraEvento;
   mostraEvento();
@@ -150,7 +151,7 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
       var k=campi[i];
       html += '<tr><th>'+titolo(k)+'</th><td>'+numero(a[k])+'</td><td>'+numero(b[k])+'</td></tr>';
     }
-    el("tabellaConfronto").innerHTML=html+'</tbody></table></div>';
+    el("tabellaConfronto").innerHTML=html+'</tbody></table></div>'+campi.map(function(k){var max=Math.max(a[k],b[k],1);return '<div class="compare-pair"><h4>'+titolo(k)+'</h4><p>'+a.nome+' · '+numero(a[k])+'</p><div class="bar"><span style="width:'+(a[k]/max*100)+'%"></span></div><p>'+b.nome+' · '+numero(b[k])+'</p><div class="bar second-bar"><span style="width:'+(b[k]/max*100)+'%"></span></div></div>';}).join('');
   }
   el("paeseB").onchange=confronta;
   el("paese").onchange=function(){mostraPaese();confronta();};
@@ -214,7 +215,7 @@ if (el("quizDomande")) {
       el("quizEsito").textContent = "Rispondi a tutte le domande prima di verificare.";
       return;
     }
-    el("quizEsito").textContent = "Risultato: " + punti + " / " + domande.length;
+    el("quizEsito").textContent = "Risultato: " + punti + " / " + domande.length + " · " + Math.round(punti/domande.length*100) + "% — " + (punti>=8?"Ottimo lavoro":punti>=6?"Buona preparazione":"Ripassa i capitoli");
     var gruppi = el("quizDomande").querySelectorAll("fieldset");
     for (var i = 0; i < domande.length; i++) {
       var precedente = gruppi[i].querySelector(".correzione");
@@ -240,7 +241,7 @@ if (el("quizDomande")) {
  var area=el("quizDomande"), current=0;
  var controls=document.createElement("div");controls.className="quiz-navigation";controls.innerHTML='<button id="quizPrev" type="button">← Indietro</button><span id="quizProgress" aria-live="polite"></span><button id="quizNext" type="button">Avanti →</button>';
  area.after(controls);
- function show(){var cards=area.querySelectorAll("fieldset");cards.forEach(function(c,i){c.hidden=i!==current;});el("quizProgress").textContent="Domanda "+(current+1)+" / "+cards.length;el("quizPrev").disabled=current===0;el("quizNext").disabled=current===cards.length-1;el("quizVerifica").hidden=current!==cards.length-1;}
+ function show(){var cards=area.querySelectorAll("fieldset");cards.forEach(function(c,i){c.hidden=i!==current;});el("quizProgress").innerHTML="Domanda "+(current+1)+" / "+cards.length+'<div class="bar"><span style="width:'+((current+1)/cards.length*100)+'%"></span></div>';el("quizPrev").disabled=current===0;el("quizNext").disabled=current===cards.length-1;el("quizVerifica").hidden=current!==cards.length-1;}
  el("quizPrev").onclick=function(){current--;show();};el("quizNext").onclick=function(){current++;show();};
  el("quizReset").addEventListener("click",function(){current=0;show();});
  el("quizVerifica").addEventListener("click",function(){if(area.querySelectorAll("input:checked").length===domande.length){area.querySelectorAll("fieldset").forEach(function(c){c.hidden=false;});controls.hidden=true;}});
@@ -259,3 +260,5 @@ el("quizDomande").addEventListener("change",function(e){
  feedback.textContent=correct?"✓ Risposta corretta!":"✗ Risposta sbagliata. La risposta corretta è: "+domande[i][1][domande[i][2]]+".";
  card.querySelectorAll("label").forEach(function(label){var input=label.querySelector("input");label.classList.toggle("answer-correct",Number(input.value)===domande[i][2]);label.classList.toggle("answer-wrong",input.checked&&!correct);input.disabled=true;});
 });
+
+(function(){var b=document.createElement("a");b.className="back-top";b.href="#inizio";b.textContent="↑";b.setAttribute("aria-label","Torna all’inizio");document.body.appendChild(b);window.addEventListener("scroll",function(){b.classList.toggle("visible",window.scrollY>900);var active="";document.querySelectorAll("main section[id]").forEach(function(s){if(s.getBoundingClientRect().top<180)active=s.id;});document.querySelectorAll("header nav a").forEach(function(a){a.classList.toggle("current",a.hash==="#"+active);});},{passive:true});})();
