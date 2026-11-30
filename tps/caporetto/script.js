@@ -69,6 +69,19 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   }
   el("categoriaGeo").onchange = mostraGeografia;
   mostraGeografia();
+  var lettore = document.createElement("article");
+  lettore.innerHTML = '<h3>Le fasi della battaglia</h3><p>Sequenza cronologica tratta dai documenti del docente.</p><div id="faseStorica" aria-live="polite"></div><button id="fasePrima">Indietro</button> <button id="faseDopo">Avanti</button> <button id="fasePlay">Riproduci</button>';
+  el("mappe").prepend(lettore);
+  var fase = 0, timer = null;
+  function mostraFase() {
+    var e = cap.cronologia_movimenti[fase];
+    el("faseStorica").innerHTML = '<p class="eyebrow">FASE '+(fase+1)+' / '+cap.cronologia_movimenti.length+'</p><h3>'+e.data+'</h3><p>'+e.luogo+'</p><p>'+e.risultato+'</p><div class="bar"><span style="width:'+((fase+1)/cap.cronologia_movimenti.length*100)+'%"></span></div><p><a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/search?query='+encodeURIComponent(e.luogo)+'">Esplora la località</a></p>';
+  }
+  function avanti() { fase=(fase+1)%cap.cronologia_movimenti.length; mostraFase(); }
+  el("fasePrima").onclick=function(){fase=(fase+cap.cronologia_movimenti.length-1)%cap.cronologia_movimenti.length;mostraFase();};
+  el("faseDopo").onclick=avanti;
+  el("fasePlay").onclick=function(){if(timer){clearInterval(timer);timer=null;this.textContent="Riproduci";}else{timer=setInterval(avanti,4000);this.textContent="Pausa";}};
+  mostraFase();
   el("conseguenze").innerHTML = '<article><h3>Conseguenze di Caporetto</h3><ul><li>' + cap.conseguenze.join("</li><li>") + '</li></ul></article>';
   el("totali").innerHTML = '<h3>Statistiche generali della Grande Guerra</h3>' + griglia(stats.statistiche_generali);
   for (var i = 0; i < stats.paesi.length; i++) el("paese").add(new Option(stats.paesi[i].nome, i));
