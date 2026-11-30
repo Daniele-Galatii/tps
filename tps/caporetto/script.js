@@ -241,15 +241,15 @@ if (el("quizDomande")) {
  var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("arrived");rail.querySelectorAll("a").forEach(function(a){a.classList.toggle("active",a.hash==="#"+e.target.id);});}});},{rootMargin:"-15% 0px -45% 0px"});
  sections.forEach(function(s){observer.observe(s);});
  }
- var area=el("quizDomande"), current=0;
- var controls=document.createElement("div");controls.className="quiz-navigation";controls.innerHTML='<button id="quizPrev" type="button">← Indietro</button><span id="quizProgress" aria-live="polite"></span><button id="quizNext" type="button">Avanti →</button>';
+ var area=el("quizDomande"),current=0;
+ var controls=document.createElement("div");controls.className="quiz-navigation";controls.innerHTML='<button id="quizPrev" type="button">← Indietro</button><span id="quizProgress"></span><button id="quizNext" type="button">Avanti →</button>';
  area.after(controls);
- function show(){var cards=area.querySelectorAll("fieldset");cards.forEach(function(c,i){c.hidden=i!==current;});el("quizProgress").innerHTML="Domanda "+(current+1)+" / "+cards.length+'<div class="bar"><span style="width:'+((current+1)/cards.length*100)+'%"></span></div>';el("quizPrev").disabled=current===0;el("quizNext").disabled=current===cards.length-1;var completo=area.querySelectorAll("input:checked").length===cards.length;el("quizVerifica").hidden=!completo;el("quizVerifica").textContent="Visualizza risultato →";el("quizNext").hidden=completo;}
- area.addEventListener("change",function(){show();});
- el("quizPrev").onclick=function(){current--;show();};el("quizNext").onclick=function(){current++;show();};
- el("quizReset").addEventListener("click",function(){current=0;show();});
- el("quizVerifica").addEventListener("click",function(){if(area.querySelectorAll("input:checked").length===domande.length){area.querySelectorAll("fieldset").forEach(function(c){c.hidden=true;});controls.hidden=true;el("quizVerifica").hidden=true;el("quizEsito").after(el("quizReset"));}});
- el("quizReset").addEventListener("click",function(){controls.hidden=false;});
+ var verify=el("quizVerifica"),reset=el("quizReset");controls.after(verify);verify.type="button";reset.type="button";
+ function show(){var cards=area.querySelectorAll("fieldset"),complete=area.querySelectorAll("input:checked").length===cards.length;cards.forEach(function(c,i){c.hidden=i!==current;});el("quizProgress").textContent="Domanda "+(current+1)+" / "+cards.length;el("quizPrev").disabled=current===0;el("quizNext").disabled=!cards[current].querySelector("input:checked");el("quizNext").textContent=complete?"Visualizza risultato →":"Avanti →";verify.hidden=true;}
+ el("quizPrev").onclick=function(){if(current>0)current--;show();};
+ el("quizNext").onclick=function(){if(area.querySelectorAll("input:checked").length===domande.length){verify.click();area.hidden=true;controls.hidden=true;el("quizEsito").after(reset);}else if(current<domande.length-1){current++;show();}else{var cards=area.querySelectorAll("fieldset");for(var i=0;i<cards.length;i++){if(!cards[i].querySelector("input:checked")){current=i;break;}}show();}};
+ area.addEventListener("change",show);
+ reset.addEventListener("click",function(){current=0;area.hidden=false;controls.hidden=false;show();});
  show();
 })();
 
