@@ -99,24 +99,16 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   el("evento").onchange=function(){mostraEvento();aggiornaTimeline();};
   aggiornaTimeline();
 
-  var geo = cap.geografia;
-  el("mappe").innerHTML = '<p>Atlante geografico dei luoghi citati nei documenti. Seleziona una categoria per esplorarli.</p><label for="categoriaGeo">Categoria</label><select id="categoriaGeo"><option value="fiumi">Fiumi</option><option value="valli">Valli</option><option value="montagne">Montagne</option><option value="localita">Località</option></select><div id="atlante" class="grid"></div>';
-  function mostraGeografia() {
-    var luoghi = geo[el("categoriaGeo").value];
-    el("atlante").innerHTML = "";
-    for (var j = 0; j < luoghi.length; j++) {
-      var card = document.createElement("article");
-      var link = document.createElement("a");
-      link.textContent = luoghi[j] + " — consulta la mappa";
-      link.href = "https://www.openstreetmap.org/search?query=" + encodeURIComponent(luoghi[j]);
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      card.appendChild(link);
-      el("atlante").appendChild(card);
-    }
+  var geo=cap.geografia;
+  el("mappe").innerHTML='<div class="geo-explorer"><h3>Atlante dei luoghi</h3><p>Esplora la geografia del fronte italiano.</p><div class="geo-tabs" role="group" aria-label="Categoria geografica"></div><div id="atlante" class="geo-grid"></div></div>';
+  var categorie={fiumi:"Fiumi",valli:"Valli",montagne:"Montagne",localita:"Località"};
+  function mostraGeografia(k){
+    el("atlante").replaceChildren();
+    el("mappe").querySelectorAll(".geo-tabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.category===k));});
+    geo[k].forEach(function(nome){var link=document.createElement("a");link.className="geo-card";link.href="https://www.openstreetmap.org/search?query="+encodeURIComponent(nome);link.target="_blank";link.rel="noopener noreferrer";var title=document.createElement("strong");title.textContent=nome;var label=document.createElement("span");label.textContent="Esplora la mappa ↗";link.append(title,label);el("atlante").appendChild(link);});
   }
-  el("categoriaGeo").onchange = mostraGeografia;
-  mostraGeografia();
+  Object.keys(categorie).forEach(function(k){var b=document.createElement("button");b.type="button";b.dataset.category=k;b.textContent=categorie[k];b.onclick=function(){mostraGeografia(k);};el("mappe").querySelector(".geo-tabs").appendChild(b);});
+  mostraGeografia("fiumi");
   var lettore = document.createElement("article");
   lettore.innerHTML = '<h3>Le fasi della battaglia</h3><p>Sequenza cronologica tratta dai documenti del docente.</p><div id="faseStorica" aria-live="polite"></div><button id="fasePrima">Indietro</button> <button id="faseDopo">Avanti</button> <button id="fasePlay">Riproduci</button>';
   el("mappe").prepend(lettore);
