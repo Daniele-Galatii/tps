@@ -90,3 +90,67 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
 }).catch(function(errore) {
   el("riepilogo").textContent = "Impossibile caricare i dati: " + errore.message;
 });
+
+var domande = [
+["In quale anno iniziò la Grande Guerra?",["1914","1915","1917"],0],
+["Quando entrò in guerra l'Italia?",["1914","1915","1918"],1],
+["Quale evento fu la causa immediata del conflitto?",["Trattato di Versailles","Assassinio di Francesco Ferdinando","Caduta dell'impero ottomano"],1],
+["A quale anno risale Caporetto?",["1916","1917","1918"],1],
+["Chi sostituì Cadorna?",["Armando Diaz","Luigi Capello","Woodrow Wilson"],0],
+["Quale fiume è associato alla nuova difesa italiana?",["Po","Tevere","Piave"],2],
+["Quale trattato fu firmato nel 1919?",["Versailles","Roma","Londra"],0],
+["Quale impero scomparve dopo la guerra?",["Austro-ungarico","Britannico","Giapponese"],0],
+["Quale caratteristica contraddistinse la Grande Guerra?",["Guerra di trincea","Guerra spaziale","Guerra informatica"],0],
+["Quale articolo della Costituzione ripudia la guerra?",["Articolo 1","Articolo 11","Articolo 21"],1]
+];
+function preparaQuiz() {
+  var area = el("quizDomande");
+  area.innerHTML = "";
+  for (var i = 0; i < domande.length; i++) {
+    var gruppo = document.createElement("fieldset");
+    var legenda = document.createElement("legend");
+    legenda.textContent = (i + 1) + ". " + domande[i][0];
+    gruppo.appendChild(legenda);
+    for (var j = 0; j < domande[i][1].length; j++) {
+      var label = document.createElement("label");
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "domanda" + i;
+      radio.value = j;
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(" " + domande[i][1][j]));
+      gruppo.appendChild(label);
+    }
+    area.appendChild(gruppo);
+  }
+  el("quizEsito").textContent = "";
+}
+if (el("quizDomande")) {
+  preparaQuiz();
+  el("quizVerifica").onclick = function() {
+    var punti = 0;
+    var risposte = 0;
+    for (var i = 0; i < domande.length; i++) {
+      var scelta = document.querySelector('input[name="domanda' + i + '"]:checked');
+      if (scelta) {
+        risposte++;
+        if (Number(scelta.value) == domande[i][2]) punti++;
+      }
+    }
+    if (risposte < domande.length) {
+      el("quizEsito").textContent = "Rispondi a tutte le domande prima di verificare.";
+      return;
+    }
+    el("quizEsito").textContent = "Risultato: " + punti + " / " + domande.length;
+    var gruppi = el("quizDomande").querySelectorAll("fieldset");
+    for (var i = 0; i < domande.length; i++) {
+      var precedente = gruppi[i].querySelector(".correzione");
+      if (precedente) precedente.remove();
+      var nota = document.createElement("p");
+      nota.className = "correzione";
+      nota.textContent = "Risposta corretta: " + domande[i][1][domande[i][2]];
+      gruppi[i].appendChild(nota);
+    }
+  };
+  el("quizReset").onclick = preparaQuiz;
+}
