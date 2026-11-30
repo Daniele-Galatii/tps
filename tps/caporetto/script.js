@@ -51,6 +51,24 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   }
   el("evento").onchange = mostraEvento;
   mostraEvento();
+  var geo = cap.geografia;
+  el("mappe").innerHTML = '<p>Atlante geografico dei luoghi citati nei documenti. Seleziona una categoria per esplorarli.</p><label for="categoriaGeo">Categoria</label><select id="categoriaGeo"><option value="fiumi">Fiumi</option><option value="valli">Valli</option><option value="montagne">Montagne</option><option value="localita">Località</option></select><div id="atlante" class="grid"></div>';
+  function mostraGeografia() {
+    var luoghi = geo[el("categoriaGeo").value];
+    el("atlante").innerHTML = "";
+    for (var j = 0; j < luoghi.length; j++) {
+      var card = document.createElement("article");
+      var link = document.createElement("a");
+      link.textContent = luoghi[j] + " — consulta la mappa";
+      link.href = "https://www.openstreetmap.org/search?query=" + encodeURIComponent(luoghi[j]);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      card.appendChild(link);
+      el("atlante").appendChild(card);
+    }
+  }
+  el("categoriaGeo").onchange = mostraGeografia;
+  mostraGeografia();
   el("conseguenze").innerHTML = '<article><h3>Conseguenze di Caporetto</h3><ul><li>' + cap.conseguenze.join("</li><li>") + '</li></ul></article>';
   el("totali").innerHTML = '<h3>Statistiche generali della Grande Guerra</h3>' + griglia(stats.statistiche_generali);
   for (var i = 0; i < stats.paesi.length; i++) el("paese").add(new Option(stats.paesi[i].nome, i));
