@@ -206,3 +206,23 @@ if (el("quizDomande")) {
   };
   el("quizReset").onclick = preparaQuiz;
 }
+
+(function(){
+ var sections=document.querySelectorAll("main section[id]");
+ var rail=document.createElement("nav");rail.className="chapter-rail";rail.setAttribute("aria-label","Capitoli");
+ sections.forEach(function(section,i){var a=document.createElement("a");a.href="#"+section.id;a.textContent=String(i+1).padStart(2,"0");a.title=section.querySelector("h2").textContent;a.setAttribute("aria-label",a.title);rail.appendChild(a);});
+ document.body.appendChild(rail);
+ if("IntersectionObserver" in window){
+ var observer=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("arrived");rail.querySelectorAll("a").forEach(function(a){a.classList.toggle("active",a.hash==="#"+e.target.id);});}});},{rootMargin:"-15% 0px -45% 0px"});
+ sections.forEach(function(s){observer.observe(s);});
+ }
+ var area=el("quizDomande"), current=0;
+ var controls=document.createElement("div");controls.className="quiz-navigation";controls.innerHTML='<button id="quizPrev" type="button">← Indietro</button><span id="quizProgress" aria-live="polite"></span><button id="quizNext" type="button">Avanti →</button>';
+ area.after(controls);
+ function show(){var cards=area.querySelectorAll("fieldset");cards.forEach(function(c,i){c.hidden=i!==current;});el("quizProgress").textContent="Domanda "+(current+1)+" / "+cards.length;el("quizPrev").disabled=current===0;el("quizNext").disabled=current===cards.length-1;el("quizVerifica").hidden=current!==cards.length-1;}
+ el("quizPrev").onclick=function(){current--;show();};el("quizNext").onclick=function(){current++;show();};
+ el("quizReset").addEventListener("click",function(){current=0;show();});
+ el("quizVerifica").addEventListener("click",function(){if(area.querySelectorAll("input:checked").length===domande.length){area.querySelectorAll("fieldset").forEach(function(c){c.hidden=false;});controls.hidden=true;}});
+ el("quizReset").addEventListener("click",function(){controls.hidden=false;});
+ show();
+})();
