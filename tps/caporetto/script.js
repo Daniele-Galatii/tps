@@ -157,7 +157,10 @@ function preparaQuiz() {
   area.innerHTML = "";
   for (var i = 0; i < domande.length; i++) {
     var gruppo = document.createElement("fieldset");
-    var legenda = document.createElement("legend");
+    var legenda = document.createElement("h3");
+    legenda.className = "quiz-question";
+    legenda.id = "quiz-question-" + i;
+    gruppo.setAttribute("aria-labelledby", legenda.id);
     legenda.textContent = (i + 1) + ". " + domande[i][0];
     gruppo.appendChild(legenda);
     for (var j = 0; j < domande[i][1].length; j++) {
