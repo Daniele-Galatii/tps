@@ -94,7 +94,7 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
     pulsante.onclick=function(){el("evento").value=this.dataset.indice;mostraEvento();aggiornaTimeline();};
     timeline.appendChild(pulsante);
   }
-  el("eventi").prepend(timeline);
+  el("eventi").prepend(timeline); el("evento").classList.add("accessible-select"); el("eventi").querySelector("label").classList.add("accessible-select");
   function aggiornaTimeline(){for(var i=0;i<timeline.children.length;i++){timeline.children[i].setAttribute("aria-pressed",String(i==Number(el("evento").value)));}}
   el("evento").onchange=function(){mostraEvento();aggiornaTimeline();};
   aggiornaTimeline();
@@ -111,10 +111,10 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   mostraGeografia("fiumi");
   var lettore = document.createElement("article");
   lettore.innerHTML = '<h3>Le fasi della battaglia</h3><p>Sequenza cronologica tratta dai documenti del docente.</p><div id="faseStorica" aria-live="polite"></div><button id="fasePrima">Indietro</button> <button id="faseDopo">Avanti</button> <button id="fasePlay">Riproduci</button>';
-  el("mappe").prepend(lettore);
+  el("mappe").prepend(lettore); var faseMap=document.createElement("iframe");faseMap.className="map-frame phase-map";faseMap.title="Geografia indicativa della fase storica";faseMap.loading="lazy";el("faseStorica").after(faseMap);
   var fase = 0, timer = null;
   function mostraFase() {
-    var e = cap.cronologia_movimenti[fase];
+    var e = cap.cronologia_movimenti[fase]; var luoghi={"caporetto":[46.247,13.579],"plezzo":[46.338,13.553],"tolmino":[46.185,13.733],"udine":[46.061,13.235],"tagliamento":[46.01,12.95],"piave":[45.83,12.25],"cividale":[46.094,13.429],"isonzo":[46.18,13.73]};var nome=e.luogo.toLowerCase(), punto=Object.keys(luoghi).find(function(k){return nome.includes(k);});var p=punto?luoghi[punto]:[46.05,13.1];faseMap.src="https://www.openstreetmap.org/export/embed.html?bbox="+[p[1]-.45,p[0]-.25,p[1]+.45,p[0]+.25].join("%2C")+"&layer=mapnik";
     el("faseStorica").innerHTML = '<p class="eyebrow">FASE '+(fase+1)+' / '+cap.cronologia_movimenti.length+'</p><h3>'+e.data+'</h3><p>'+e.luogo+'</p><p>'+e.risultato+'</p><div class="bar"><span style="width:'+((fase+1)/cap.cronologia_movimenti.length*100)+'%"></span></div><p><a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/search?query='+encodeURIComponent(e.luogo)+'">Esplora la località</a></p>';
   }
   function avanti() { fase=(fase+1)%cap.cronologia_movimenti.length; mostraFase(); }
@@ -127,7 +127,7 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   for (var i = 0; i < stats.paesi.length; i++) el("paese").add(new Option(stats.paesi[i].nome, i));
   function mostraPaese() {
     var p = stats.paesi[el("paese").value];
-    var html = '<article><h3>' + p.nome + '</h3><p>' + p.alleanza + '</p><span class="metric">' + numero(p.soldati_mobilitati) + '</span>Soldati mobilitati';
+    var html = '<article><h3>' + flag(p.nome) + p.nome + '</h3><p>' + p.alleanza + '</p><span class="metric">' + numero(p.soldati_mobilitati) + '</span>Soldati mobilitati';
     var chiavi = ["morti", "feriti", "prigionieri_dispersi"];
     for (var i = 0; i < chiavi.length; i++) {
       var k = chiavi[i];
@@ -146,11 +146,11 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   function confronta() {
     var a = stats.paesi[el("paese").value];
     var b = stats.paesi[el("paeseB").value];
-    var html = '<div style="overflow-x:auto"><table><thead><tr><th>Indicatore</th><th>'+a.nome+'</th><th>'+b.nome+'</th></tr></thead><tbody>';
+    var html = '<div style="overflow-x:auto"><table><thead><tr><th>Indicatore</th><th>'+flag(a.nome)+a.nome+'</th><th>'+flag(b.nome)+b.nome+'</th></tr></thead><tbody>';
     var campi = ["soldati_mobilitati","morti","feriti","prigionieri_dispersi"];
     for (var i=0;i<campi.length;i++) {
       var k=campi[i];
-      html += '<tr><th>'+titolo(k)+'</th><td>'+numero(a[k])+'</td><td>'+numero(b[k])+'</td></tr>';
+      html += '<tr><th>'+titolo(k)+'</th><td>'+numero(a[k])+(k==='soldati_mobilitati'?'':' · '+(a[k]/a.soldati_mobilitati*100).toFixed(1)+'%')+'</td><td>'+numero(b[k])+(k==='soldati_mobilitati'?'':' · '+(b[k]/b.soldati_mobilitati*100).toFixed(1)+'%')+'</td></tr>';
     }
     el("tabellaConfronto").innerHTML=html+'</tbody></table></div>'+campi.map(function(k){var max=Math.max(a[k],b[k],1);return '<div class="compare-pair"><h4>'+titolo(k)+'</h4><p>'+a.nome+' · '+numero(a[k])+'</p><div class="bar"><span style="width:'+(a[k]/max*100)+'%"></span></div><p>'+b.nome+' · '+numero(b[k])+'</p><div class="bar second-bar"><span style="width:'+(b[k]/max*100)+'%"></span></div></div>';}).join('');
   }
@@ -167,12 +167,12 @@ var domande = [
 ["In quale anno iniziò la Grande Guerra?",["1914","1915","1917"],0],
 ["Quando entrò in guerra l'Italia?",["1914","1915","1918"],1],
 ["Quale evento fu la causa immediata del conflitto?",["Trattato di Versailles","Assassinio di Francesco Ferdinando","Caduta dell'impero ottomano"],1],
-["A quale anno risale Caporetto?",["1916","1917","1918"],1],
+["Quale conseguenza politica e militare seguì Caporetto?",["L’Italia uscì dalla guerra","Il comando italiano fu riorganizzato","L’Italia cambiò alleanza"],1],
 ["Chi sostituì Cadorna?",["Armando Diaz","Luigi Capello","Woodrow Wilson"],0],
 ["Quale fiume è associato alla nuova difesa italiana?",["Po","Tevere","Piave"],2],
 ["Quale trattato fu firmato nel 1919?",["Versailles","Roma","Londra"],0],
 ["Quale impero scomparve dopo la guerra?",["Austro-ungarico","Britannico","Giapponese"],0],
-["Quale caratteristica contraddistinse la Grande Guerra?",["Guerra di trincea","Guerra spaziale","Guerra informatica"],0],
+["Perché la guerra di trincea favorì il logoramento?",["La difesa rendeva difficili le avanzate","Le offensive erano sempre rapide","I rifornimenti erano inutili"],0],
 ["Quale articolo della Costituzione ripudia la guerra?",["Articolo 1","Articolo 11","Articolo 21"],1]
 ];
 function preparaQuiz() {
@@ -198,7 +198,7 @@ function preparaQuiz() {
     }
     area.appendChild(gruppo);
   }
-  el("quizEsito").textContent = "";
+  el("quizEsito").textContent = ""; el("quizEsito").classList.remove("quiz-result");
 }
 if (el("quizDomande")) {
   preparaQuiz();
@@ -216,7 +216,9 @@ if (el("quizDomande")) {
       el("quizEsito").textContent = "Rispondi a tutte le domande prima di verificare.";
       return;
     }
-    el("quizEsito").textContent = "Risultato: " + punti + " / " + domande.length + " · " + Math.round(punti/domande.length*100) + "% — " + (punti>=8?"Ottimo lavoro":punti>=6?"Buona preparazione":"Ripassa i capitoli");
+    var percent=Math.round(punti/domande.length*100);
+    el("quizEsito").classList.add("quiz-result");
+    el("quizEsito").innerHTML='<span class="eyebrow">QUIZ COMPLETATO</span><span class="score-ring" style="--score:'+percent+'%"><strong>'+percent+'%</strong></span><strong class="score-title">'+(punti>=8?"Ottima preparazione":punti>=6?"Buona preparazione":"Ripassa i capitoli")+'</strong><span class="score-count"><span>'+punti+' corrette</span><span>'+(domande.length-punti)+' errate</span></span>';
     var gruppi = el("quizDomande").querySelectorAll("fieldset");
     for (var i = 0; i < domande.length; i++) {
       var precedente = gruppi[i].querySelector(".correzione");
@@ -245,7 +247,7 @@ if (el("quizDomande")) {
  function show(){var cards=area.querySelectorAll("fieldset");cards.forEach(function(c,i){c.hidden=i!==current;});el("quizProgress").innerHTML="Domanda "+(current+1)+" / "+cards.length+'<div class="bar"><span style="width:'+((current+1)/cards.length*100)+'%"></span></div>';el("quizPrev").disabled=current===0;el("quizNext").disabled=current===cards.length-1;el("quizVerifica").hidden=current!==cards.length-1;}
  el("quizPrev").onclick=function(){current--;show();};el("quizNext").onclick=function(){current++;show();};
  el("quizReset").addEventListener("click",function(){current=0;show();});
- el("quizVerifica").addEventListener("click",function(){if(area.querySelectorAll("input:checked").length===domande.length){area.querySelectorAll("fieldset").forEach(function(c){c.hidden=false;});controls.hidden=true;}});
+ el("quizVerifica").addEventListener("click",function(){if(area.querySelectorAll("input:checked").length===domande.length){area.querySelectorAll("fieldset").forEach(function(c){c.hidden=true;});controls.hidden=true;el("quizVerifica").hidden=true;el("quizEsito").after(el("quizReset"));}});
  el("quizReset").addEventListener("click",function(){controls.hidden=false;});
  show();
 })();
@@ -258,7 +260,7 @@ el("quizDomande").addEventListener("change",function(e){
  var feedback=card.querySelector(".instant-feedback");
  if(!feedback){feedback=document.createElement("p");feedback.setAttribute("role","status");card.appendChild(feedback);}
  feedback.className="instant-feedback "+(correct?"is-correct":"is-wrong");
- var spiegazioni=["Il conflitto europeo iniziò nel luglio 1914.","L’Italia entrò in guerra nel maggio 1915.","L’assassinio di Sarajevo innescò la crisi diplomatica.","Caporetto avvenne nell’autunno 1917.","Diaz assunse il comando dopo la disfatta.","Il Piave divenne il simbolo della nuova difesa.","Versailles fu firmato nel 1919.","La monarchia asburgica si dissolse nel 1918.","Le trincee caratterizzarono soprattutto il fronte occidentale.","L’articolo 11 sancisce il ripudio della guerra."];feedback.textContent=(correct?"✓ Risposta corretta!":"✗ Risposta sbagliata. La risposta corretta è: "+domande[i][1][domande[i][2]]+".")+" "+spiegazioni[i];
+ var spiegazioni=["Il conflitto europeo iniziò nel luglio 1914.","L’Italia entrò in guerra nel maggio 1915.","L’assassinio di Sarajevo innescò la crisi diplomatica.","La disfatta portò alla riorganizzazione del comando italiano.","Diaz assunse il comando dopo la disfatta.","Il Piave divenne il simbolo della nuova difesa.","Versailles fu firmato nel 1919.","La monarchia asburgica si dissolse nel 1918.","La forza delle difese limitava le avanzate e prolungava il conflitto.","L’articolo 11 sancisce il ripudio della guerra."];feedback.textContent=(correct?"✓ Risposta corretta!":"✗ Risposta sbagliata. La risposta corretta è: "+domande[i][1][domande[i][2]]+".")+" "+spiegazioni[i];
  card.querySelectorAll("label").forEach(function(label){var input=label.querySelector("input");label.classList.toggle("answer-correct",Number(input.value)===domande[i][2]);label.classList.toggle("answer-wrong",input.checked&&!correct);input.disabled=true;});
 });
 
