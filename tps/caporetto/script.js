@@ -54,6 +54,20 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   }
   el("evento").onchange = mostraEvento;
   mostraEvento();
+  var timeline=document.createElement("div");
+  timeline.className="timeline-strip";
+  for(var i=0;i<cap.cronologia_movimenti.length;i++){
+    var pulsante=document.createElement("button");
+    pulsante.textContent=cap.cronologia_movimenti[i].data;
+    pulsante.dataset.indice=i;
+    pulsante.onclick=function(){el("evento").value=this.dataset.indice;mostraEvento();aggiornaTimeline();};
+    timeline.appendChild(pulsante);
+  }
+  el("eventi").prepend(timeline);
+  function aggiornaTimeline(){for(var i=0;i<timeline.children.length;i++){timeline.children[i].setAttribute("aria-pressed",String(i==Number(el("evento").value)));}}
+  el("evento").onchange=function(){mostraEvento();aggiornaTimeline();};
+  aggiornaTimeline();
+
   var geo = cap.geografia;
   el("mappe").innerHTML = '<p>Atlante geografico dei luoghi citati nei documenti. Seleziona una categoria per esplorarli.</p><label for="categoriaGeo">Categoria</label><select id="categoriaGeo"><option value="fiumi">Fiumi</option><option value="valli">Valli</option><option value="montagne">Montagne</option><option value="localita">Località</option></select><div id="atlante" class="grid"></div>';
   function mostraGeografia() {
