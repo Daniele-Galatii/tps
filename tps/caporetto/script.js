@@ -226,3 +226,15 @@ if (el("quizDomande")) {
  el("quizReset").addEventListener("click",function(){controls.hidden=false;});
  show();
 })();
+
+el("quizDomande").addEventListener("change",function(e){
+ var radio=e.target;
+ if(radio.type!=="radio")return;
+ var i=Number(radio.name.replace("domanda",""));
+ var card=radio.closest("fieldset"), correct=Number(radio.value)===domande[i][2];
+ var feedback=card.querySelector(".instant-feedback");
+ if(!feedback){feedback=document.createElement("p");feedback.setAttribute("role","status");card.appendChild(feedback);}
+ feedback.className="instant-feedback "+(correct?"is-correct":"is-wrong");
+ feedback.textContent=correct?"✓ Risposta corretta!":"✗ Risposta sbagliata. La risposta corretta è: "+domande[i][1][domande[i][2]]+".";
+ card.querySelectorAll("label").forEach(function(label){var input=label.querySelector("input");label.classList.toggle("answer-correct",Number(input.value)===domande[i][2]);label.classList.toggle("answer-wrong",input.checked&&!correct);input.disabled=true;});
+});
