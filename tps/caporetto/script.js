@@ -34,16 +34,26 @@ Promise.all([leggiJSON("dati1GM.json"), leggiJSON("morti1GM.json"), leggiJSON("c
   var approfondimento = document.createElement("article");
   approfondimento.innerHTML = "<h3>Personaggi e conseguenze della Grande Guerra</h3>" + guerra.personaggi_storici.map(function(p){return "<p><strong>"+p.nome+"</strong> — "+p.ruolo+"</p>";}).join("") + "<h3>Il nuovo assetto europeo</h3><p>Imperi crollati: "+guerra.conseguenze.imperi_crollati.join(", ")+".</p><p>Nuovi stati: "+guerra.conseguenze.nuovi_stati.join(", ")+".</p><p>"+guerra.conseguenze.conseguenza_storica+".</p>";
   el("contesto").appendChild(approfondimento);
+  var approfondimentiBattaglie = [["Marna","Nel settembre 1914 la Germania cercava di ottenere una vittoria rapida sul fronte occidentale. L'avanzata aveva portato le forze tedesche vicino a Parigi.","Francesi e britannici riuscirono a fermare l'offensiva tedesca. La battaglia segnò il fallimento della prospettiva di una guerra breve.","Il fronte occidentale si stabilizzò progressivamente e la guerra di movimento lasciò spazio alla guerra di trincea.","First Battle of the Marne"],["Verdun","Nel 1916 Verdun era una posizione fortificata di grande valore simbolico per la Francia. La Germania vi concentrò una grande offensiva.","Per mesi gli eserciti combatterono in condizioni durissime, sotto intensi bombardamenti. La difesa francese riuscì a mantenere la posizione.","Verdun divenne il simbolo della guerra di logoramento e del sacrificio dei soldati francesi.","Battle of Verdun"],["Somme","L'offensiva anglo-francese del 1916 mirava anche ad alleggerire la pressione tedesca su Verdun.","La battaglia si protrasse per mesi con progressi territoriali limitati. Comparvero per la prima volta in combattimento i carri armati britannici.","Le perdite enormi mostrarono quanto fosse difficile superare le difese della guerra di trincea.","Battle of the Somme"],["Caporetto","Nell'autunno 1917 l'esercito italiano era logorato dalle precedenti battaglie dell'Isonzo.","L'offensiva austro-tedesca provocò il cedimento del fronte italiano e una vasta ritirata. La crisi impose una riorganizzazione dell'esercito.","La difesa si consolidò sul Piave e Armando Diaz sostituì Luigi Cadorna. Caporetto rimase un simbolo di sconfitta nazionale.","Battle of Caporetto"],["Vittorio Veneto","Nell'autunno 1918 l'Austria-Ungheria attraversava una grave crisi militare, economica e politica.","L'offensiva italiana contribuì al collasso delle forze austro-ungariche, ormai indebolite anche dalla disgregazione dell'impero.","L'armistizio di Villa Giusti entrò in vigore il 4 novembre 1918, ponendo fine ai combattimenti sul fronte italiano.","Battle of Vittorio Veneto"]];
   var battaglie = el("battaglie");
-  for (var i = 0; i < guerra.battaglie_principali.length; i++) {
-    battaglie.add(new Option(guerra.battaglie_principali[i].nome, i));
+  battaglie.add(new Option("Scegli una battaglia…",""));
+  for(var i=0;i<guerra.battaglie_principali.length;i++) battaglie.add(new Option(guerra.battaglie_principali[i].nome,i));
+  battaglie.value="";
+  function mostraBattaglia(){
+    var box=el("battaglia");
+    if(battaglie.value===""){box.innerHTML="";box.hidden=true;return;}
+    var i=Number(battaglie.value), b=guerra.battaglie_principali[i], a=approfondimentiBattaglie[i];
+    var date=stats.battaglie_e_date.find(function(x){return x.nome==b.nome;});
+    box.hidden=false;
+    box.innerHTML='<article class="battle-feature"><div class="battle-heading"><span class="battle-year">'+b.anno+'</span><h3>'+b.nome+'</h3><p>'+(date?date.inizio+' — '+date.fine:b.anno)+'</p><p>'+b.risultato+'</p></div><figure class="battle-photo"><img alt="Fotografia storica: '+a[0]+'"><figcaption></figcaption></figure><div class="battle-copy"><h4>Il contesto</h4><p>'+a[1]+'</p><h4>La battaglia</h4><p>'+a[2]+'</p><h4>Le conseguenze</h4><p>'+a[3]+'</p><p class="battle-source">Approfondimento storico integrativo · <a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(a[4].replace(/ /g,"_"))+'">Consulta la voce storica</a></p></div></article>';
+    var figure=box.querySelector("figure"), img=figure.querySelector("img");
+    figure.hidden=true;
+    var req=new XMLHttpRequest();
+    req.open("GET","https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=1000&titles="+encodeURIComponent(a[4])+"&format=json&origin=*",true);
+    req.onload=function(){try{var pages=JSON.parse(req.responseText).query.pages;var page=pages[Object.keys(pages)[0]];if(page.thumbnail){img.onload=function(){figure.hidden=false;};img.src=page.thumbnail.source;figure.querySelector("figcaption").innerHTML='<a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(a[4].replace(/ /g,"_"))+'">Immagine dalla voce Wikipedia · crediti e licenza nella pagina originale</a>';}}catch(e){}};
+    req.send();
   }
-  function mostraBattaglia() {
-    var b = guerra.battaglie_principali[battaglie.value];
-    var date = stats.battaglie_e_date.find(function(x) { return x.nome == b.nome; });
-    el("battaglia").innerHTML = '<article><h3>' + b.nome + '</h3><p>' + (date ? date.inizio + ' — ' + date.fine : b.anno) + '</p><p>' + b.luogo + ' · ' + b.risultato + '</p></article>';
-  }
-  battaglie.onchange = mostraBattaglia;
+  battaglie.onchange=mostraBattaglia;
   mostraBattaglia();
   var eventi = '<label for="evento">Seleziona un periodo</label><select id="evento"></select><div id="eventoDettaglio"></div>';
   el("eventi").innerHTML = eventi;
