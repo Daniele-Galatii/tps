@@ -1,0 +1,22 @@
+name: Aggiorna cambi BCE
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/aggiorna-cambi.yml'
+  schedule:
+    - cron: '30 16 * * 1-5'
+permissions:
+  contents: write
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl --fail --retry 3 --location 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml' -o tps/conversione-valuta/cambi.xml
+          python -c "import xml.etree.ElementTree as E; r=E.parse('tps/conversione-valuta/cambi.xml'); assert any('rate' in x.attrib for x in r.iter())"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tps/conversione-valuta/cambi.xml
+          git diff --cached --quiet || (git commit -m "Aggiorna XML BCE" && git push)
