@@ -6,8 +6,20 @@
     <title>Conversione valuta</title>
     <style>
         body {
-            font-family: Arial;
-            margin: 30px;
+            font-family: Arial, sans-serif;
+            background: #eef2f6;
+            color: #17283c;
+            margin: 0;
+            padding: 24px;
+        }
+
+        main {
+            max-width: 480px;
+            margin: 40px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 6px 24px #17283c12;
         }
 
         label {
@@ -17,20 +29,41 @@
         }
 
         input, select, button {
+            box-sizing: border-box;
+            width: 100%;
             padding: 8px;
             font-size: 16px;
+            border: 1px solid #b9c5d1;
+            border-radius: 6px;
         }
 
         button {
             display: block;
             margin-top: 20px;
+            background: #244c70;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
         }
 
         #risultato {
             font-size: 20px;
             font-weight: bold;
+            color: #244c70;
         }
-    body{background:#eef2f6;color:#17283c;margin:0;padding:24px}main{max-width:480px;margin:40px auto;background:white;padding:28px;border-radius:12px;box-shadow:0 6px 24px #17283c12}input,select,button{box-sizing:border-box;width:100%;border:1px solid #b9c5d1;border-radius:6px}button{background:#244c70;color:white;cursor:pointer}button:disabled{opacity:.5}#risultato{color:#244c70}a{color:#244c70}.nota{font-size:13px;color:#526477}</style>
+
+        a {
+            color: #244c70;
+        }
+
+        .nota {
+            font-size: 13px;
+            color: #526477;
+        }
+    </style>
 </head>
 <body onload="caricaCambi()">
     <main>
@@ -55,6 +88,6 @@
         <p class="nota">I cambi si riferiscono alla data indicata, non a quotazioni in tempo reale.</p>
         <a href="https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml">Visualizza il file XML della BCE</a>
     </main>
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
 </body>
 </html>
