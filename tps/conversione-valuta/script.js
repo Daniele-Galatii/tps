@@ -3,7 +3,7 @@ var cambi = [1];
 
 function caricaCambi() {
     var url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
-    scarica(url, true);
+    scarica("cambi.xml", false);
 }
 
 function scarica(url, diretto) {
