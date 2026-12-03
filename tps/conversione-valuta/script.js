@@ -2,35 +2,21 @@ var valute = ["EUR"];
 var cambi = [1];
 
 function caricaCambi() {
-    var url = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml";
-    scarica("cambi.xml", false);
-}
-
-function scarica(url, diretto) {
     var richiesta = new XMLHttpRequest();
-    richiesta.open("GET", url, true);
-    richiesta.timeout = 10000;
-    richiesta.onload = function() {
-        if (richiesta.status == 200) {
-            var xml = new DOMParser().parseFromString(richiesta.responseText, "text/xml");
-            if (xml.getElementsByTagName("Cube").length > 0) {
-                leggiCambi(xml);
-                return;
+
+    richiesta.onreadystatechange = function() {
+        if (richiesta.readyState == 4) {
+            if (richiesta.status == 200 && richiesta.responseXML != null) {
+                leggiCambi(richiesta.responseXML);
+            } else {
+                document.getElementById("stato").textContent =
+                    "Impossibile caricare i cambi BCE. Ricarica la pagina.";
             }
         }
-        errore(diretto);
     };
-    richiesta.onerror = function() { errore(diretto); };
-    richiesta.ontimeout = function() { errore(diretto); };
-    richiesta.send();
-}
 
-function errore(diretto) {
-    if (diretto) {
-        scarica("https://api.allorigins.win/raw?url=" + encodeURIComponent("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"), false);
-    } else {
-        document.getElementById("stato").textContent = "Impossibile caricare i cambi BCE. Ricarica la pagina per riprovare.";
-    }
+    richiesta.open("GET", "cambi.xml", true);
+    richiesta.send();
 }
 
 function leggiCambi(xml) {
